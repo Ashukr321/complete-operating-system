@@ -1,0 +1,10 @@
+# Used by website/Dockerfile with the repo root as build context
+**/node_modules
+**/.next
+**/.git
+.claude
+**/.env*
+!**/.env.example
+**/*.pdf
+**/*.log
+**/npm-debug.log*

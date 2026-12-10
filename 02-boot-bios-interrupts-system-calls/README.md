@@ -1,0 +1,152 @@
+# 02 — Boot, BIOS, CMOS, Interrupts & System Calls
+
+> Day 2 topics + interview topics 41 (boot & dual boot), 42 (system calls). Diagrams: [diagrams.md](diagrams.md)
+
+---
+
+## 1. BIOS (Basic Input/Output System)
+
+**What:** Firmware stored in a ROM/flash chip on the motherboard. It is the **first software that runs** when the computer is powered on.
+
+**Working of BIOS:**
+1. **Power on** → CPU starts executing at a fixed address that points into BIOS ROM.
+2. **POST (Power-On Self-Test)** → checks CPU, RAM, keyboard, GPU, disks. Errors are reported with **beep codes** or messages.
+3. **Initialize hardware** → sets up chipset, memory controller, basic devices.
+4. **Read settings from CMOS** → boot order, date/time, hardware config.
+5. **Find a bootable device** (in boot order: disk, USB, network).
+6. **Load the bootloader** → reads the first sector (**MBR**, 512 bytes) of the boot disk into memory and jumps to it.
+7. **Bootloader** (GRUB, Windows Boot Manager) loads the **OS kernel** into memory.
+8. **Kernel** initializes itself, mounts the root file system, starts the first process (`init`/`systemd` on Linux, `smss.exe`/`wininit` on Windows), then the login screen appears.
+
+**Services BIOS provides:** POST, bootstrap loader, BIOS setup utility, low-level I/O routines (interrupt-based in old real-mode systems).
+
+### BIOS vs UEFI
+| BIOS (legacy) | UEFI (modern) |
+|---|---|
+| 16-bit real mode | 32/64-bit mode |
+| Uses **MBR** (max 2 TB disk, 4 primary partitions) | Uses **GPT** (huge disks, 128 partitions) |
+| Text-based setup | Graphical setup, mouse support |
+| Slower boot | Faster boot, **Secure Boot** support |
+
+---
+
+## 2. CMOS
+
+**Full form:** **Complementary Metal-Oxide-Semiconductor.**
+
+**What:** A small amount of **battery-backed RAM** on the motherboard (the CMOS chip / RTC chip) that stores **BIOS settings**: date & time, boot order, hardware configuration, BIOS password.
+
+**Working:**
+- It is volatile memory, so a small **coin cell battery (CR2032)** keeps it powered when the PC is off.
+- BIOS reads these settings at every boot.
+- The **Real-Time Clock (RTC)** keeps time even when the PC is off.
+- If the battery dies → settings reset, clock shows wrong date. Removing the battery = "**clearing CMOS**" (used to reset forgotten BIOS password).
+
+**Why is it called "Complementary"?**
+- CMOS technology uses **complementary pairs** of transistors: one **p-type MOSFET (PMOS)** and one **n-type MOSFET (NMOS)** together.
+- In any stable state, **one transistor is ON and the other is OFF**, so there is almost **no direct path from power to ground** → current flows only while switching.
+- Result: **very low power consumption**, which is why a tiny battery can keep it alive for years.
+
+```
+       Vdd
+        |
+     [PMOS]  ← ON when input = 0
+        |
+ In ----+---- Out     (CMOS inverter)
+        |
+     [NMOS]  ← ON when input = 1
+        |
+       GND
+```
+
+**BIOS vs CMOS:** BIOS is the **program** (firmware). CMOS is the **memory** where BIOS saves its settings.
+
+---
+
+## 3. Booting
+
+**Booting:** the process of starting the computer and loading the OS into main memory.
+
+| Type | Meaning |
+|---|---|
+| **Cold boot (hard boot)** | Starting from power OFF. Full POST happens. |
+| **Warm boot (soft boot)** | Restart while powered on (Restart button, Ctrl+Alt+Del). May skip parts of POST. |
+
+**Boot sequence summary:** Power ON → BIOS/UEFI → POST → CMOS settings → find boot device → MBR/GPT → Bootloader → Kernel → init/systemd → services → login.
+
+### Dual boot (double boot)
+- Installing **two or more OSs on the same machine** (e.g., Windows + Ubuntu) on **separate partitions**.
+- At startup, a **boot manager** (GRUB or Windows Boot Manager) shows a **menu** to choose which OS to load.
+- Only **one OS runs at a time** (unlike virtualization, where both run together).
+- **Pros:** native performance of both OSs, no virtualization overhead.
+- **Cons:** need reboot to switch, risk of overwriting bootloader, disk space split.
+
+---
+
+## 4. Interrupts
+
+**Interrupt:** a **signal** to the CPU that an event needs immediate attention. The CPU **pauses** the current work, saves its state, runs an **Interrupt Service Routine (ISR)**, then resumes.
+
+### How an interrupt is handled
+1. Device raises an interrupt request (IRQ).
+2. CPU finishes the current instruction.
+3. CPU saves the **program counter (PC)** and registers (on the stack / in PCB).
+4. CPU looks up the **Interrupt Vector Table (IVT)** to find the ISR address.
+5. ISR runs (in kernel mode).
+6. Saved state restored → original program continues.
+
+### Types of interrupts
+
+| Type | Cause | Example |
+|---|---|---|
+| **Hardware interrupt** | External device sends a signal | Keyboard key press, mouse move, disk I/O done, network packet arrives |
+| ├ **Maskable (INTR)** | Can be **ignored/delayed** by CPU (masked) | Most device interrupts |
+| └ **Non-maskable (NMI)** | **Cannot be ignored** | Power failure, memory parity error, hardware failure |
+| **Software interrupt** | Generated by an instruction in a program | `int 0x80` / `syscall` instruction for system calls |
+| **Exception / Trap** | Error or special condition during execution | Divide by zero, invalid opcode, page fault, breakpoint |
+| **Timer interrupt** | Hardware timer fires | Used for preemptive scheduling (time slice ends) |
+
+Other classifications:
+- **Vectored** (device provides ISR address) vs **Non-vectored** (fixed ISR address).
+- **Internal** (inside CPU: traps/exceptions) vs **External** (from devices).
+
+**Interrupt vs Polling:** With polling the CPU keeps asking "are you ready?" (wastes CPU). With interrupts the device tells the CPU when it is ready (efficient).
+
+---
+
+## 5. System Calls
+
+**Definition:** A **system call** is the **programmatic way a user program requests a service from the kernel** (because user programs cannot directly access hardware in user mode).
+
+**How a system call works:**
+1. Program calls a library function, e.g. `printf()` → which calls `write()`.
+2. Library puts the **system call number** in a register and arguments in other registers/stack.
+3. Executes a **trap instruction** (`syscall`, `int 0x80`) → CPU switches to **kernel mode**.
+4. Kernel looks up the **system call table** using the number, runs the handler.
+5. Result placed in a register; CPU returns to **user mode**.
+
+**Parameter passing:** (1) in registers, (2) in a block/table in memory whose address is in a register, (3) pushed on the stack.
+
+### Types of system calls
+
+| Category | Purpose | Linux examples | Windows examples |
+|---|---|---|---|
+| **Process control** | create, terminate, wait, load | `fork()`, `exec()`, `exit()`, `wait()` | `CreateProcess()`, `ExitProcess()`, `WaitForSingleObject()` |
+| **File management** | create, open, read, write, close, delete | `open()`, `read()`, `write()`, `close()`, `unlink()` | `CreateFile()`, `ReadFile()`, `WriteFile()`, `CloseHandle()` |
+| **Device management** | request/release device, read/write | `ioctl()`, `read()`, `write()` | `DeviceIoControl()`, `ReadConsole()` |
+| **Information maintenance** | get/set time, system data, process attrs | `getpid()`, `alarm()`, `sleep()` | `GetCurrentProcessId()`, `SetTimer()`, `Sleep()` |
+| **Communication** | create connections, send/receive messages, shared memory | `pipe()`, `shmget()`, `mmap()`, `socket()` | `CreatePipe()`, `CreateFileMapping()`, `MapViewOfFile()` |
+| **Protection** | set permissions | `chmod()`, `umask()`, `chown()` | `SetFileSecurity()`, `SetSecurityDescriptorGroup()` |
+
+**`fork()` key point:** returns **0 in the child**, **child's PID in the parent**, **-1 on failure**. `n` fork calls create **2ⁿ − 1** child processes.
+
+**System call vs API:** API (e.g., POSIX, Win32) is a library interface programmers use; the API internally invokes system calls.
+
+---
+
+## 6. Quick interview answers
+- **First program that runs at power-on?** BIOS/UEFI firmware.
+- **Where are BIOS settings stored?** CMOS RAM, kept alive by a coin battery.
+- **Why CMOS low power?** Complementary PMOS/NMOS pair — one is always off, so no static current.
+- **Trap vs interrupt?** Trap is synchronous (caused by the running instruction — syscall, divide by zero); interrupt is asynchronous (from external hardware).
+- **Why system calls?** To keep hardware access safe — only the kernel touches hardware.

@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-accent: #8b5cf6;
+  --color-accent-soft: #a78bfa;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+}
+
+body {
+  @apply bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100;
+}
+
+/* cmdk */
+[cmdk-group-heading] {
+  @apply px-3 pt-3 pb-1 text-[11px] font-semibold tracking-wider text-neutral-500 uppercase;
+}
+[cmdk-item][data-selected="true"] {
+  @apply bg-neutral-100 dark:bg-neutral-800;
+}
+
+/* Long Mermaid / ASCII blocks scroll inside the code box, not the page */
+.prose pre {
+  @apply overflow-x-auto;
+}

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e1b2e"/>
+      <stop offset="1" stop-color="#0a0a0a"/>
+    </linearGradient>
+    <linearGradient id="chip" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a78bfa"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- CPU chip pins -->
+  <g stroke="#8b5cf6" stroke-width="22" stroke-linecap="round">
+    <path d="M196 96v52M256 96v52M316 96v52M196 364v52M256 364v52M316 364v52M96 196h52M96 256h52M96 316h52M364 196h52M364 256h52M364 316h52"/>
+  </g>
+  <rect x="148" y="148" width="216" height="216" rx="36" fill="url(#chip)"/>
+  <rect x="200" y="200" width="112" height="112" rx="18" fill="#0a0a0a" opacity="0.85"/>
+  <text x="256" y="276" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="58" font-weight="700" fill="#c4b5fd">OS</text>
+</svg>
