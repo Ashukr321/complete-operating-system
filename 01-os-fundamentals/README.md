@@ -87,6 +87,23 @@ The OS has two main roles:
 - Mobile: Android, iOS — optimized for battery, touch, sensors.
 - Embedded: runs in devices like washing machines, routers; small and fixed-purpose.
 
+### 3.9 Real-world application use cases
+
+| OS type | Where it is used today | Why this type fits |
+|---|---|---|
+| **Batch** | Bank end-of-day settlement, payroll runs, nightly ETL / report jobs (cron, mainframe JCL, Spark batch jobs) | Huge volume, no user waiting, run when systems are idle |
+| **Multiprogramming** | Any server keeping a DB process busy while another waits on disk/network | Keeps CPU busy during I/O waits |
+| **Multitasking / Time-sharing** | Your laptop: browser + VS Code + Spotify together; SSH servers shared by many users | Fast response, every user/app feels it has the CPU |
+| **Multiprocessing** | Web servers (Nginx workers on every core), databases, video rendering, ML training on multi-core servers | True parallelism → more throughput |
+| **Distributed** | Google search, Kubernetes clusters, Hadoop/Spark, Cassandra, blockchain nodes | Scale beyond one machine, survive node failures |
+| **Network** | Office file/print servers, Active Directory login on Windows Server, NAS boxes | Central user management and shared resources |
+| **Hard RTOS** | Car airbag & ABS controllers, pacemakers, flight control, industrial robots, Mars rovers (VxWorks) | A late answer is a wrong answer |
+| **Soft RTOS** | Video calls (Zoom), live streaming, online gaming, VoIP, stock trading feeds | Occasional delay only lowers quality |
+| **Mobile** | Android / iOS phones, smartwatches (Wear OS, watchOS) | Battery, touch, sensors, app sandboxing |
+| **Embedded** | Smart TVs, routers, washing machines, IoT sensors, ATMs, POS terminals (embedded Linux, FreeRTOS, Zephyr) | Small, cheap, does one job reliably |
+
+**Interview line:** "A phone is a mix — Android is a multitasking mobile OS on a multiprocessor chip, while its modem runs a separate RTOS." Real systems usually combine several types.
+
 ---
 
 ## 4. Multiprogramming vs Multitasking vs Multiprocessing
