@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/banner.svg" alt="Complete Operating System — Interview Prep banner" width="100%"></p>
+
 # Complete Operating System — Interview Prep
 
 Shuruaat **[Roadmap](00-roadmap/README.md)** se karo: isme samjhaya gaya hai ki OS kya hai, OS architecture, 12-day plan, aur saare 47 interview topics ki checklist.

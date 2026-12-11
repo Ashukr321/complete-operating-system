@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/banner.svg" alt="Complete Operating System — Interview Prep banner" width="100%"></p>
+
 # Complete Operating System — इंटरव्यू तैयारी
 
 शुरुआत **[Roadmap](00-roadmap/README.md)** से करें: इसमें बताया गया है कि OS क्या है, OS architecture, 12-day plan, और सभी 47 interview topics की checklist।

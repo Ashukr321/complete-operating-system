@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/banner.svg" alt="Complete Operating System — Interview Prep banner" width="100%"></p>
+
 # Complete Operating System — Interview Prep
 
 Start with the **[Roadmap](00-roadmap/README.md)**: it explains what an OS is, OS architecture, the 12-day plan, and a checklist of all 47 interview topics.
