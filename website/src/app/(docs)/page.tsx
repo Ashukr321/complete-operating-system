@@ -3,15 +3,28 @@ import { ArrowRight } from "lucide-react";
 import { getContent } from "@/lib/content";
 import { site } from "@/lib/site";
 
+const BANNER = "assets/banner.svg";
+
 export default function Home() {
-  const { categories, docs } = getContent();
+  const { categories, docs, assets } = getContent();
+  const banner = assets.includes(BANNER);
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-8 sm:py-16">
+      {banner && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={`/content/${BANNER}`}
+          alt=""
+          width={1280}
+          height={400}
+          className="mb-10 h-auto w-full rounded-xl border border-neutral-200 shadow-lg dark:border-neutral-800"
+        />
+      )}
       <section className="max-w-3xl">
         <span className="inline-flex rounded-full border border-neutral-200 px-3 py-1 text-xs font-medium text-neutral-600 dark:border-neutral-800 dark:text-neutral-400">
           {docs.length} topics · {categories.length} categories
         </span>
-        <h1 className="mt-5 text-4xl font-bold tracking-tight sm:text-5xl">{site.name}</h1>
+        <h1 className={banner ? "sr-only" : "mt-5 text-4xl font-bold tracking-tight sm:text-5xl"}>{site.name}</h1>
         <p className="mt-4 text-lg text-neutral-600 dark:text-neutral-400">{site.description}</p>
         {docs[0] && (
           <Link
