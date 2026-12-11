@@ -7,6 +7,7 @@ import type { NavCategory } from "@/lib/nav";
 import Sidebar from "./sidebar";
 import SearchDialog from "./search-dialog";
 import ThemeToggle from "./theme-toggle";
+import LanguageSelect from "./language-select";
 
 const noopSubscribe = () => () => {};
 const modKey = () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl");
@@ -113,6 +114,7 @@ export default function DocsShell({
           >
             <PanelLeft className="size-4" />
           </button>
+          <div className="flex-1" />
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
@@ -124,7 +126,7 @@ export default function DocsShell({
               {mod} K
             </kbd>
           </button>
-          <div className="flex-1" />
+          <LanguageSelect />
           <ThemeToggle />
         </header>
         <main className="flex-1">{children}</main>

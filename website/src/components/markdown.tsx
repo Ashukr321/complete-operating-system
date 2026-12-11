@@ -15,7 +15,7 @@ function mermaidSource(pre?: Element) {
 }
 
 // Server component: links and images are resolved against the repo at build time.
-export default function Markdown({ doc }: { doc: Doc }) {
+export default function Markdown({ doc, body = doc.body }: { doc: Doc; body?: string }) {
   return (
     <ReactMarkdown
       remarkPlugins={[remarkGfm]}
@@ -56,7 +56,7 @@ export default function Markdown({ doc }: { doc: Doc }) {
         ),
       }}
     >
-      {doc.body}
+      {body}
     </ReactMarkdown>
   );
 }

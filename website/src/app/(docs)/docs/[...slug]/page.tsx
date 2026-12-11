@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
 import Markdown from "@/components/markdown";
+import { LangSwitch } from "@/components/language-select";
 import { getContent, getDoc } from "@/lib/content";
 import { site } from "@/lib/site";
 
@@ -74,7 +75,12 @@ export default async function DocPage({ params }: Props) {
         {doc.empty && !doc.images.length && !doc.visualizations.length ? (
           <p className="text-neutral-500 italic">This topic is still being written.</p>
         ) : (
-          <Markdown doc={doc} />
+          <LangSwitch
+            en={<Markdown doc={doc} />}
+            {...Object.fromEntries(
+              Object.entries(doc.translations).map(([lang, body]) => [lang, <Markdown key={lang} doc={doc} body={body} />]),
+            )}
+          />
         )}
 
         {doc.images.map((img) => (

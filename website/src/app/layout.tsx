@@ -33,7 +33,7 @@ export const viewport: Viewport = {
 };
 
 // Runs before paint so the saved theme applies without a flash. Dark is the default.
-const themeScript = `try{var t=localStorage.getItem('theme');var d=t?t==='dark':true;var e=document.documentElement;e.classList.toggle('dark',d);e.style.colorScheme=d?'dark':'light'}catch(_){document.documentElement.classList.add('dark')}`;
+const themeScript = `try{var t=localStorage.getItem('theme');var d=t?t==='dark':true;var e=document.documentElement;e.classList.toggle('dark',d);e.style.colorScheme=d?'dark':'light';var l=localStorage.getItem('lang');if(l==='hi'||l==='hinglish')e.lang=l==='hi'?'hi':'hi-Latn'}catch(_){document.documentElement.classList.add('dark')}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

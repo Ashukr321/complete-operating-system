@@ -42,6 +42,13 @@ describe.each([
     }
   });
 
+  it("keeps every mermaid diagram unchanged in translations", () => {
+    const mermaid = (md: string) => [...md.matchAll(/```mermaid[\s\S]*?```/g)].map((m) => m[0]);
+    for (const d of content.docs)
+      for (const [lang, body] of Object.entries(d.translations))
+        expect(mermaid(body), `${d.file} (${lang})`).toEqual(mermaid(d.body));
+  });
+
   it("never titles a doc 'Concept'", () => {
     expect(content.docs.filter((d) => d.title === "Concept")).toEqual([]);
   });
@@ -132,6 +139,13 @@ describe("fixture image placement", () => {
   it("names concept.md after its folder and flags empty files", () => {
     expect(content.docs.find((d) => d.file === "01_Intro/sub/concept.md")!.title).toBe("Sub");
     expect(content.docs.find((d) => d.file === "02_Diagrams/README.md")!.empty).toBe(true);
+  });
+
+  it("attaches a .hinglish.md sibling as a translation, not a page of its own", () => {
+    const doc = content.docs.find((d) => d.file === "01_Intro/validation-vs-sanitization.md")!;
+    expect(doc.translations.hinglish?.trim()).toBe("Input validate kyun karte hain.");
+    expect(doc.translations.hi).toBeUndefined();
+    expect(content.docs.some((d) => /\.(hi|hinglish)\.md$/.test(d.file ?? ""))).toBe(false);
   });
 
   it("renders links to missing notes as plain text (null)", () => {

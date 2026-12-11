@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { TranslatedLang } from "./lang";
 
 /**
  * Reads the markdown notes from the repo root at build time.
@@ -42,6 +43,10 @@ const ACRONYMS: Record<string, string> = {
   dom: "DOM",
 };
 
+const TRANSLATED: TranslatedLang[] = ["hinglish", "hi"];
+const TRANSLATION_FILE = /\.(hi|hinglish)\.md$/i;
+const translationOf = (file: string, lang: TranslatedLang) => file.replace(/\.md$/i, `.${lang}.md`);
+
 export type PageAsset = { path: string; url: string; caption: string };
 
 export type Doc = {
@@ -57,6 +62,8 @@ export type Doc = {
   /** Repo-relative folder the doc lives in (links and images resolve from here). */
   dir: string;
   body: string;
+  /** Hindi / Hinglish bodies from sibling `name.hi.md` / `name.hinglish.md` files, when present. */
+  translations: Partial<Record<TranslatedLang, string>>;
   empty: boolean;
   /** diagrams.md files folded into this page (they get no page of their own). */
   merged: string[];
@@ -260,6 +267,24 @@ function walkAssets(root: string, rel = ""): string[] {
 
 type Draft = Omit<Doc, "images" | "visualizations">;
 
+const bodyOf = (root: string, file: string) => stripPlanNote(extractTitle(readText(abs(root, file))).body);
+
+function translationsOf(root: string, file: string) {
+  const out: Partial<Record<TranslatedLang, string>> = {};
+  for (const lang of TRANSLATED) {
+    const t = translationOf(file, lang);
+    if (fs.existsSync(abs(root, t))) out[lang] = bodyOf(root, t);
+  }
+  return out;
+}
+
+/** Fold a diagrams.md body into the end of its README body. */
+function withDiagrams(body: string, dBody: string) {
+  // The "Diagrams: [diagrams.md](diagrams.md)" pointer is pointless once the diagrams are on this page.
+  const b = body.replace(/[ \t]*Diagrams(?: for this page)?:\s*\[[^\]]*\]\((?:\.\/)?diagrams\.md\)/gi, "");
+  return dBody ? `${b.trimEnd()}\n\n<h2 id="diagrams">Diagrams</h2>\n\n${demoteHeadings(dBody)}\n` : b;
+}
+
 function makeDoc(
   root: string,
   file: string,
@@ -293,6 +318,7 @@ function makeDoc(
     file,
     dir,
     body,
+    translations: translationsOf(root, file),
     empty: body.trim() === "",
     merged: [],
   };
@@ -309,7 +335,9 @@ function collect(
   const entries = readDir(abs(root, dirRel)).sort((a, b) =>
     a.name.localeCompare(b.name, undefined, { numeric: true }),
   );
-  const md = entries.filter((e) => e.isFile() && /\.md$/i.test(e.name));
+  const md = entries.filter(
+    (e) => e.isFile() && /\.md$/i.test(e.name) && !TRANSLATION_FILE.test(e.name),
+  );
   const readme = md.find((e) => /^readme\.md$/i.test(e.name));
   // A diagrams.md next to a README is shown at the end of that README's page, not as its own page.
   const diagrams = readme ? md.find((e) => DIAGRAMS_FILE.test(e.name)) : undefined;
@@ -327,14 +355,15 @@ function collect(
     if (e === readme && diagrams) {
       const dFile = `${dirRel}/${diagrams.name}`;
       const dBody = extractTitle(readText(abs(root, dFile))).body.trim();
-      // The "Diagrams: [diagrams.md](diagrams.md)" pointer is pointless once the diagrams are on this page.
-      doc.body = doc.body.replace(
-        /[ \t]*Diagrams(?: for this page)?:\s*\[[^\]]*\]\((?:\.\/)?diagrams\.md\)/gi,
-        "",
-      );
-      if (dBody) {
-        doc.body = `${doc.body.trimEnd()}\n\n<h2 id="diagrams">Diagrams</h2>\n\n${demoteHeadings(dBody)}\n`;
-        doc.empty = false;
+      doc.body = withDiagrams(doc.body, dBody);
+      if (dBody) doc.empty = false;
+      for (const lang of TRANSLATED) {
+        const body = doc.translations[lang];
+        if (body === undefined) continue;
+        const dt = translationOf(dFile, lang);
+        // A missing translated diagrams file falls back to the English one: mermaid is mostly language-neutral.
+        const tBody = fs.existsSync(abs(root, dt)) ? extractTitle(readText(abs(root, dt))).body.trim() : dBody;
+        doc.translations[lang] = withDiagrams(body, tBody);
       }
       doc.merged.push(dFile);
     }
@@ -359,6 +388,7 @@ function collect(
       group,
       dir: dirRel,
       body: "",
+      translations: {},
       empty: true,
       merged: [],
     });
